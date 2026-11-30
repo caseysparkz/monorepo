@@ -25,6 +25,13 @@ set shell=bash                          " Set external shell to bash.
 set spellfile=~/.vim/spell.utf-8.add    " Spelling/dictionary (but don't enable spellcheck).
 set completeopt=menu,menuone,preview
 
+function! RuffFormat(buffer) abort
+    return {
+    \   'cwd': ale#fixers#ruff_format#GetCwd(a:buffer),
+    \   'command': ale#fixers#ruff_format#GetCommand(a:buffer) . ' format --stdin-filename %s -',
+    \}
+endfunction
+
 let g:ale_python_ruff_use_global = 0
 let g:ale_fix_on_save = 1
 let g:ale_completion_enabled = 1
@@ -42,7 +49,7 @@ let g:ale_linters={
 \   }
 let g:ale_fixers={
 \   'go': ['gofmt'],
-\   'python': ['ruff_format'],
+\   'python': [function('RuffFormat')],
 \   '*': ['remove_trailing_lines', 'trim_whitespace'],
 \   }
 
