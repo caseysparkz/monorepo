@@ -123,9 +123,11 @@ precommit_py(){
 }
 
 tf_init(){ # Initialize a Terraform directory, if it isn't already
-    if [ ! -d "${1:?}/.terraform" ]; then
-        log INFO "terraform init -backend=false ${1}"
-        terraform -chdir="${1}" init -backend=false -input=false > /dev/null || log CRITICAL 'terraform init failed'
+    local TF_DIR="${1:}}"
+
+    if [ ! -d "${TF_DIR}/.terraform" ]; then
+        log INFO "terraform -chdir=${TF_DIR} init -backend=false ${TF_DIR}"
+        terraform -chdir="${TF_DIR}" init -backend=false -input=false > /dev/null || log CRITICAL 'terraform init failed'
     fi
 }
 
