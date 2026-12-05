@@ -4,7 +4,7 @@ description = "Ansible collections and playbooks for configuring Linux systems."
 version = "1.0.0"
 requires-python = ">=3.13"
 readme = { file = "README.md", content-type = "text/markdown" }
-dependencies = ["ansible-core==2.22.0"]
+dependencies = ["ansible-core==2.22.1"]
 
 [project.optional-dependencies]
 test = ["ansible-lint==26.11.0"]
