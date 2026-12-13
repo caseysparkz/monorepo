@@ -37,9 +37,9 @@ Playbooks:
 
 This playbook consists of three collections:
 
-* [caseysparkz.environment](./collections/caseysparkz/environment/README.md)
-* [caseysparkz.performance](./collections/caseysparkz/performance/README.md)
-* [caseysparkz.security](./collections/caseysparkz/security/README.md)
+* [caseysparkz.environment][ce]
+* [caseysparkz.performance][cp]
+* [caseysparkz.security][cs]
 
 Further information on each collection's roles can be found in the corresponding
 directory's README.
@@ -61,26 +61,20 @@ git submodule sync --init --recursive
 
 Roles:
 
-* [caseysparkz.environment.bash](./collections/caseysparkz/environment/roles/bash/README.md).
-   Configures `bash` to my preference.
-* [caseysparkz.environment.dotfiles](./collections/caseysparkz/environment/roles/dotfiles/README.md).
-   Loads my dotfiles.
-* [caseysparkz.environment.filesystem](./collections/caseysparkz/environment/roles/filesystem/README.md).
-   Sets up my home directory.
-* [caseysparkz.environment.git](./collections/caseysparkz/environment/roles/git/README.md).
-   Configures `git` to my liking.
-* [caseysparkz.environment.gnupg](./collections/caseysparkz/environment/roles/gnupg/README.md).
-   Configures `gnupg`. Loads public keys, agent config, etc.
-* [caseysparkz.environment.packages](./collections/caseysparkz/environment/roles/packages/README.md).
-   Installs system packages I like to have.
-* [caseysparkz.environment.screen](./collections/caseysparkz/environment/roles/screen/README.md).
-   Configures Gnu `screen` to my preference.
-* [caseysparkz.environment.scripts](./collections/caseysparkz/environment/roles/scripts/README.md).
-   Installs personal scripts (`sh`/`python`).
-* [caseysparkz.environment.ssh](./collections/caseysparkz/environment/roles/ssh/README.md).
-   Sets up `~/.ssh/`.
-* [caseysparkz.environment.vim](./collections/caseysparkz/environment/roles/vim/README.md).
-   Configures `vim` to my preference.
+* [caseysparkz.environment.bash][ceb] Configures `bash` to my preference.
+* [caseysparkz.environment.dotfiles][ced] Loads my dotfiles.
+* [caseysparkz.environment.filesystem][cef] Sets up my home directory.
+* [caseysparkz.environment.git][ceg] Configures `git` to my liking.
+* [caseysparkz.environment.gnupg][cegn] Configures `gnupg`. Loads public keys,
+  agent config, etc.
+* [caseysparkz.environment.packages][cep] Installs system packages I like
+  to have.
+* [caseysparkz.environment.screen][ces] Configures Gnu `screen` to
+  my preference.
+* [caseysparkz.environment.scripts][cesc] Installs personal
+  scripts (`sh`/`python`).
+* [caseysparkz.environment.ssh][cesh] Sets up `~/.ssh/`.
+* [caseysparkz.environment.vim][cev] Configures `vim` to my preference.
 
 ### Security
 
@@ -95,18 +89,18 @@ sunscreen.
 
 Roles:
 
-* [caseysparkz.security.auditd](./collections/caseysparkz/security/roles/auditd/README.md)
-* [caseysparkz.security.defaultdeny](./collections/caseysparkz/security/defaultdeny/README.md)
-   (not included in `caseysparkz.security.all`)
-* [caseysparkz.security.disablecrashreporters](./collections/caseysparkz/security/disablecrashreporters/README.md)
-* [caseysparkz.security.fail2ban](./collections/caseysparkz/security/fail2ban/README.md)
-* [caseysparkz.security.faillock](./collections/caseysparkz/security/faillock/README.md)
-* [caseysparkz.security.kernel](./collections/caseysparkz/security/kernel/README.md)
-* [caseysparkz.security.passwords](./collections/caseysparkz/security/passwords/README.md)
-* [caseysparkz.security.privilegeescalation](./collections/caseysparkz/security/privilegeescalation/README.md)
-* [caseysparkz.security.ssh](./collections/caseysparkz/security/ssh/README.md)
-* [caseysparkz.security.ulimit](./collections/caseysparkz/security/ulimit/README.md)
-* [caseysparkz.security.unattendedupgrades](./collections/caseysparkz/security/unattendedupgrades/README.md)
+* [caseysparkz.security.auditd][csa]
+* [caseysparkz.security.defaultdeny][csd] (not included
+  in `caseysparkz.security.all`)
+* [caseysparkz.security.disablecrashreporters][csdc]
+* [caseysparkz.security.fail2ban][csf]
+* [caseysparkz.security.faillock][csfl]
+* [caseysparkz.security.kernel][csk]
+* [caseysparkz.security.passwords][csp]
+* [caseysparkz.security.privilegeescalation][cspr]
+* [caseysparkz.security.ssh][css]
+* [caseysparkz.security.ulimit][csu]
+* [caseysparkz.security.unattendedupgrades][csup]
 
 ### Performance
 
@@ -115,6 +109,35 @@ zswap.
 
 Roles:
 
-* [caseysparkz.performance.filesystem](./collections/caseysparkz/performance/roles/filesystem/README.md)
-* [caseysparkz.performance.ioscheduler](./collections/caseysparkz/performance/roles/ioscheduler/README.md)
-* [caseysparkz.performance.zswap](./collections/caseysparkz/performance/roles/zswap/README.md)
+* [caseysparkz.performance.filesystem][cpf]
+* [caseysparkz.performance.ioscheduler][cpi]
+* [caseysparkz.performance.zswap][cpz]
+
+<!-- Links -->
+[ce]: ./collections/caseysparkz/environment/README.md
+[ceb]: ./collections/caseysparkz/environment/roles/bash/README.md)
+[ced]: ./collections/caseysparkz/environment/roles/dotfiles/README.md
+[cef]: ./collections/caseysparkz/environment/roles/filesystem/README.md
+[ceg]: ./collections/caseysparkz/environment/roles/git/README.md
+[cegn]: ./collections/caseysparkz/environment/roles/gnupg/README.md
+[cep]: ./collections/caseysparkz/environment/roles/packages/README.md
+[ces]: ./collections/caseysparkz/environment/roles/screen/README.md
+[cesc]: ./collections/caseysparkz/environment/roles/scripts/README.md
+[cesh]: ./collections/caseysparkz/environment/roles/ssh/README.md
+[cev]: ./collections/caseysparkz/environment/roles/vim/README.md
+[cp]: ./collections/caseysparkz/performance/README.md
+[cpf]: ./collections/caseysparkz/performance/roles/filesystem/README.md
+[cpi]: ./collections/caseysparkz/performance/roles/ioscheduler/README.md
+[cpz]: ./collections/caseysparkz/performance/roles/zswap/README.md
+[cs]: ./collections/caseysparkz/security/README.md
+[csa]: ./collections/caseysparkz/security/roles/auditd/README.md
+[csd]: ./collections/caseysparkz/security/defaultdeny/README.md
+[csdc]: ./collections/caseysparkz/security/roles/disablecrashreporters/README.md
+[csf]: ./collections/caseysparkz/security/roles/fail2ban/README.md
+[csfl]: ./collections/caseysparkz/security/roles/faillock/README.md
+[csk]: ./collections/caseysparkz/security/roles/kernel/README.md
+[csp]: ./collections/caseysparkz/security/roles/passwords/README.md
+[cspr]: ./collections/caseysparkz/security/roles/privilegeescalation/README.md
+[css]: ./collections/caseysparkz/security/roles/ssh/README.md
+[csu]: ./collections/caseysparkz/security/roles/ulimit/README.md
+[csup]: ./collections/caseysparkz/security/roles/unattendedupgrades/README.md

@@ -1,3 +1,5 @@
+# shellcheck disable=SC2148
 for BASHFILE in '.bash_profile' '.bashrc'; do
+    # shellcheck disable=SC1090
     if [ -f "${HOME}/${BASHFILE}" ]; then . "${HOME}/${BASHFILE}"; fi
 done
