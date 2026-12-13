@@ -1,8 +1,8 @@
 # `caseysparkz/monorepo`
 
-[![CodeQL](https://github.com/caseysparkz/monorepo/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/caseysparkz/monorepo/actions/workflows/github-code-scanning/codeql)
-[![CI](https://github.com/caseysparkz/monorepo/actions/workflows/ci.yml/badge.svg)](https://github.com/caseysparkz/monorepo/actions/workflows/ci.yml)
-[![Terraform](https://github.com/caseysparkz/monorepo/actions/workflows/terraform.yml/badge.svg)](https://github.com/caseysparkz/monorepo/actions/workflows/terraform.yml)
+[![CodeQL][imgcql]][lnkcql]
+[![CI][imgci]][lnkci]
+[![Terraform][imgtf]][lnktf]
 
 This repository is a monorepo for everything I write. Its focus is predominantly
 infrastructure-as-code, with a view to cloud security, and CI/CD.
@@ -11,49 +11,39 @@ infrastructure-as-code, with a view to cloud security, and CI/CD.
 
 ### Required Software and Languages
 
-* [Dagger](https://dagger.io/)
-   * [Go](https://go.dev/doc/install) 1.26.4+
-* [Docker](https://docs.docker.com/engine/install)
-   * Docker Compose
-* [Python](https://www.python.org/downloads/) 3.13+. Dependencies installed via
-  `pip install .` include:
-   * `ansible-core`
-   * `boto3`
-* [Terraform](https://developer.hashicorp.com/terraform/install)
+* [Dagger][dag]
+* [Docker][doc]/Docker Compose
+* [Go][go] 1.26.4+
+* [Python][pyt] 3.13+
+* [Terraform][tf]
+* [UV][uv]
+* [OPA][opa]
+* [Conftest][cnf]
 
 ### Recommended Software
 
-* [gh](https://cli.github.com)
-* [hadolint](https://hadolint.com)
-* [infracost](https://www.infracost.io/docs/)
-* [mdl](https://github.com/markdownlint/markdownlint)
-* [mlc](https://github.com/becheran/mlc)
-* [shellcheck](https://github.com/koalaman/shellcheck)
-* [tfschema](https://github.com/minamijoyo/tfschema)
-* [trivy](https://trivy.dev/docs/latest/getting-started/installation/)
-* Python `[dev,test]` dependencies installed via `pip install .[all]` include:
-   * `ansible-lint`
-   * `ipython`
-   * `moto`
-   * `mypy`
-   * `pip-audit`
-   * `pytest-cov`
-   * `pytest`
-   * `ruff`
-   * `yamllint`
-   * `yq`
+* [gh][gh]
+* [hadolint][hdl]
+* [infracost][inf]
+* [mdl][mdl]
+* [mlc][mlc]
+* [shellcheck][shc]
+* [tfschema][tfs]
+* [trivy][trv]
+* Python `[dev,test]` dependencies (installed via `uv sync --group all`)
 
 ## Repository Structure
 
-* [`ansible/`](./ansible/README.md). Ansible collections for hardening, tuning,
+* [ansible/][ansdoc]. Ansible collections for hardening, tuning,
   and configuring Linux hosts.
-* [`dagger/`](./dagger/README.md). Dagger CI modules (`dagger check`).
-* [`docker/`](./docker/README.md). Dockerfiles and Compose files for base
+* [dagger/][dagdoc]. Dagger CI modules (`dagger check`).
+* [docker/][docdoc]. Dockerfiles and Compose files for base
   images pushed to ECR.
-* `infra/manifests/`. Terraform root configurations, laid out by reverse domain
-  (e.g. `com/caseysparkz/`).
-* [`infra/modules/`](./infra/modules/README.md). Reusable Terraform modules.
+* `infra/manifests/`. Terraform root configurations, laid out by reverse-DNS
+  name (e.g. `com/caseysparkz/`).
+* [infra/modules/][tfmoddoc]. Reusable Terraform modules.
 * `.github/`. GitHub Actions workflows and supplementary configuration.
+* `docs/`. Documentation.
 
 ## Security
 
@@ -89,3 +79,31 @@ of my workflow with high vendor-lock-in.
 
 I'll be fixing this over the coming weeks and months, as I move to a pure-Dagger
 approach.
+
+<!-- Links -->
+[ansdoc]:./ansible/README.md
+[cnf]:https://www.conftest.dev/
+[dag]:https://dagger.io/
+[dagdoc]:./dagger/README.md
+[doc]:https://docs.docker.com/engine/install
+[docdoc]:./docker/README.md
+[gh]:https://cli.github.com
+[go]:https://go.dev/doc/install
+[hdl]:https://github.com/hadolint/hadolint
+[imgci]:https://github.com/caseysparkz/monorepo/actions/workflows/ci.yml/badge.svg
+[imgcql]:https://github.com/caseysparkz/monorepo/actions/workflows/github-code-scanning/codeql/badge.svg
+[imgtf]:https://github.com/caseysparkz/monorepo/actions/workflows/terraform.yml/badge.svg
+[inf]:https://www.infracost.io/docs/
+[lnkci]:https://github.com/caseysparkz/monorepo/actions/workflows/ci.yml
+[lnkcql]:https://github.com/caseysparkz/monorepo/actions/workflows/github-code-scanning/codeql
+[lnktf]:https://github.com/caseysparkz/monorepo/actions/workflows/terraform.yml
+[mdl]:https://github.com/markdownlint/markdownlint
+[mlc]:https://github.com/becheran/mlc
+[opa]:https://www.openpolicyagent.org/
+[pyt]:https://www.python.org/downloads/
+[shc]:https://github.com/koalaman/shellcheck
+[tf]:https://developer.hashicorp.com/terraform/install
+[tfmoddoc]:./infra/modules/README.md
+[tfs]:https://github.com/minamijoyo/tfschema
+[trv]:https://trivy.dev/docs/latest/getting-started/installation/
+[uv]:https://docs.astral.sh/uv/getting-started/installation/
