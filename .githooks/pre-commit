@@ -22,34 +22,30 @@ EXTENSIONS=( # Regex alternations. The first extension names the function to cal
 cd "${REPO_DIR}" || exit 1
 
 log(){
-    local CLR='\033[0m'     # No color
-    local GRN='\033[0;32m'  # Green
-    local YLW='\033[0;33m'  # Yellow
-    local RED='\033[0;31m'  # Red
-    local OUT=1             # STDOUT
-    local COLOR="${CLR}"    # Default log message color
-    local LEVEL="${1:?}"    # Log level
-    local MSG="${2:?}"      # Log message
-    local RC="${3:-1}"      # Return/exit code
+    local CLR='\033[0m'             # No color
+    local GRN='\033[0;32m'          # Green
+    local YLW='\033[0;33m'          # Yellow
+    local RED='\033[0;31m'          # Red
+    local OUT=1                     # STDOUT
+    local COLOR="${CLR}"            # Default log message color
+    local LEVEL="${1:-'DEBUG'}"     # Log level
+    local MSG="${2:?}"              # Log message
+    local RC="${3:-1}"              # Return/exit code
 
     # ANSI color codes
     case "${LEVEL}" in
-        'INFO')
-            COLOR="${GRN}"
-            ;;
-        WARN*)
-            COLOR="${YLW}"
-            ;;
+        'INFO'|'DEBUG') COLOR="${GRN}" ;;
+        WARN*)          COLOR="${YLW}" ;;
         ERR*)
-            COLOR="${RED}"
-            OUT=2
-            ;;
+                        COLOR="${RED}"
+                        OUT=2
+                        ;;
         CRIT*|FATAL)
-            LEVEL='FATAL' # Override CRIT*
-            COLOR="${RED}"
-            OUT=2
-            ;;
-        *);; # Default shell color, stdout
+                        LEVEL='FATAL' # Override CRIT*
+                        COLOR="${RED}"
+                        OUT=2
+                        ;;
+        *)              ;; # Default shell color, stdout
     esac
 
     printf '%b%-10s %-80s%b\n' "${COLOR}" "${LEVEL}" "${MSG}" "${CLR}" >&"${OUT}"
@@ -117,17 +113,22 @@ precommit_py(){
         PYTEST_RC="${?}"
 
         # rc5: No tests collected, which is expected for a non-test Python file
-        if [ "${PYTEST_RC}" -ne 0 ] && [ "${PYTEST_RC}" -ne 5 ]; then log CRITICAL 'pytest failed'; fi
+        case "${PYTEST_RC}" in
+            '0'|'5')    true                            ;;
+            *)          log CRITICAL 'pytest failed'    ;;
+        esac
     else log CRITICAL 'uv not installed'
     fi
 }
 
 tf_init(){ # Initialize a Terraform directory, if it isn't already
-    local TF_DIR="${1:}}"
+    local TF_DIR="${1:?'Terraform dir not specified.'}"
 
     if [ ! -d "${TF_DIR}/.terraform" ]; then
         log INFO "terraform -chdir=${TF_DIR} init -backend=false ${TF_DIR}"
-        terraform -chdir="${TF_DIR}" init -backend=false -input=false > /dev/null || log CRITICAL 'terraform init failed'
+        terraform -chdir="${TF_DIR}" init -backend=false -input=false       \
+        > /dev/null                                                         \
+        || log CRITICAL 'terraform init failed'
     fi
 }
 
@@ -194,22 +195,21 @@ precommit_tf(){
 }
 
 precommit_sh(){
-    if which -s shellcheck; then
-        shellcheck "${@}" || log CRITICAL 'shellcheck failed'
+    if which -s shellcheck; then shellcheck "${@}" || log CRITICAL 'shellcheck failed'
     else log WARN 'shellcheck not installed. Skipping.'
     fi
 }
 
 precommit_xml(){
-    if which -s xmllint; then
-        xmllint --noout "${@}" || log CRITICAL 'xmllint failed'
+    if which -s xmllint; then xmllint --noout "${@}" || log CRITICAL 'xmllint failed'
     else log WARN 'xmllint not installed. Skipping.'
     fi
 }
 
 precommit_yaml(){
     if which -s yamllint; then
-        yamllint --config-file "${REPO_DIR}/.yamllint.yml" "${@}" || log CRITICAL 'yamllint failed'
+        yamllint --config-file "${REPO_DIR}/.yamllint.yml" "${@}"           \
+        || log CRITICAL 'yamllint failed'
     else log WARN 'yamllint not installed. Skipping.'
     fi
 }
