@@ -7,7 +7,15 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.74.0"
+      version = "6.74.0"
+    }
+    null = {
+      source  = "hashicorp/null"
+      version = "3.3.2"
+    }
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "4.7.0"
     }
   }
 

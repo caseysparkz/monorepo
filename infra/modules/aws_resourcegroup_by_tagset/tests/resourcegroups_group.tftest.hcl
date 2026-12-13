@@ -1,16 +1,13 @@
-###############################################################################
-# ECR Tests
-#
+/* Resource Group Tests */
+
+// Mocks =======================================================================
+mock_provider "aws" {
+  source = "./tests/mocks/aws"
+}
 
 test { parallel = true }
 
-mock_provider "aws" {
-  mock_data "aws_region" {
-    defaults = { name = "us-west-2" }
-  }
-}
-
-# Variables ===================================================================
+// Variables ===================================================================
 variables {
   resource_group_name        = "test-resource-group"
   resource_group_description = "Test resource group."
@@ -21,7 +18,7 @@ variables {
   }
 }
 
-# Tests =======================================================================
+// Tests =======================================================================
 run "aws_resourcegroups_group" {
   command = apply
 

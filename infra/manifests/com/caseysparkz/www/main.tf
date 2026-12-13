@@ -39,7 +39,7 @@ module "aws_resourcegroups_group" {
 }
 
 module "artifacts" {
-  source      = "../../../../modules/s3_artifacts"
+  source      = "../../../../modules/aws_s3_artifacts"
   root_domain = data.terraform_remote_state.this.outputs.root_domain
   kms_key_arn = data.terraform_remote_state.this.outputs.aws_kms_key_arn
 }

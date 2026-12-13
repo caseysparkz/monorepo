@@ -1,0 +1,5 @@
+---
+services:
+  test-app:
+    build:
+      dockerfile: "test-app.Dockerfile"

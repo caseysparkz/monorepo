@@ -17,10 +17,11 @@ data "aws_iam_policy_document" "s3_public_read_access" {
 }
 
 // Resources ===================================================================
-//// WWW site ------------------------------------------------------------------
+// WWW site --------------------------------------------------------------------
+// rego:ignore
 resource "aws_s3_bucket" "www_site" { // trivy:ignore:AWS-0089 trivy:ignore:AWS-0090 trivy:ignore:AWS-0132
   bucket        = var.subdomain
-  force_destroy = true
+  force_destroy = var.force_destroy
   tags          = { Name = var.subdomain }
 }
 
@@ -51,6 +52,7 @@ resource "aws_s3_bucket_ownership_controls" "www_site" {
   rule { object_ownership = "BucketOwnerPreferred" }
 }
 
+// rego:ignore
 resource "aws_s3_bucket_public_access_block" "www_site" {
   bucket                  = aws_s3_bucket.www_site.id
   block_public_acls       = false // trivy:ignore:AWS-0086
@@ -73,10 +75,11 @@ resource "aws_s3_bucket_policy" "www_site" {
   policy = data.aws_iam_policy_document.s3_public_read_access.json
 }
 
-//// @ -------------------------------------------------------------------------
+// @ ---------------------------------------------------------------------------
+// rego:ignore
 resource "aws_s3_bucket" "web_root" { // trivy:ignore:AWS-0089 trivy:ignore:AWS-0090 trivy:ignore:AWS-0132
   bucket        = var.root_domain
-  force_destroy = true
+  force_destroy = var.force_destroy
   tags          = { Name = var.root_domain }
 }
 
@@ -89,6 +92,7 @@ resource "aws_s3_bucket_website_configuration" "web_root" {
   }
 }
 
+// rego:ignore
 resource "aws_s3_bucket_public_access_block" "web_root" {
   bucket                  = aws_s3_bucket.web_root.id
   block_public_acls       = true
@@ -110,7 +114,7 @@ resource "aws_s3_object" "lambda_contact_form" {
   bucket      = var.artifact_bucket_id
   key         = basename(data.archive_file.lambda_contact_form.output_path)
   source      = data.archive_file.lambda_contact_form.output_path
-  source_hash = filemd5(data.archive_file.lambda_contact_form.output_path)
+  source_hash = data.archive_file.lambda_contact_form.output_md5
 }
 
 // Outputs =====================================================================

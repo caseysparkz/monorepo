@@ -46,7 +46,7 @@ module "aws_resourcegroups_group" {
 
 // Modules =====================================================================
 module "ecr" {
-  source             = "../../../../modules/ecr"
+  source             = "../../../../modules/aws_ecr_repository"
   root_domain        = data.terraform_remote_state.this.outputs.root_domain
   docker_compose_dir = abspath("../../../../../docker/")
   aws_kms_key_arn    = data.terraform_remote_state.this.outputs.aws_kms_key_arn

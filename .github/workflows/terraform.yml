@@ -118,7 +118,7 @@ jobs:
           terraform_version: "${{ env.TF_VERSION }}"
 
       - name: "terraform init"
-        run: "terraform init --upgrade --backend=false" # Don't need backend for linting
+        run: "terraform init -lockfile=readonly -backend=false"
 
       - name: "terraform test"
         run: "terraform test"
@@ -149,7 +149,7 @@ jobs:
           terraform_version: "${{ env.TF_VERSION }}"
 
       - name: "terraform init"
-        run: "terraform init --upgrade --backend=false" # Don't need backend for linting
+        run: "terraform init -lockfile=readonly -backend=false"
 
       - name: "terraform validate"
         run: "terraform validate"
@@ -318,7 +318,7 @@ jobs:
           role-to-assume: "${{ secrets.AWS_ROLE_ARN_READONLY }}"
 
       - name: "terraform init"
-        run: "terraform init"
+        run: "terraform init -lockfile=readonly"
 
       - name: "terraform plan"
         run: "terraform plan -no-color -out=${TF_PLANFILE}"
@@ -461,7 +461,7 @@ jobs:
           role-to-assume: "${{ secrets.AWS_ROLE_ARN_ADMIN }}"
 
       - name: "terraform init"
-        run: "terraform init"
+        run: "terraform init -lockfile=readonly"
 
       - name: "terraform apply"
         run: "terraform apply --auto-approve ${TF_PLANFILE}"

@@ -30,9 +30,10 @@ func New(
 	// +default="1.15.8"
 	terraformVersion string,
 	// Repository root dir.
+	// Only includes Terraform files, no test/fmt only, no deploy.
 	// +optional
-	// +ignore=["*","!terraform/"]
 	// +defaultPath="/"
+	// +ignore=["*","!infra/**","**/files/**","**/*cache*/**","**/.terraform/**","**/.infracost/**"]
 	source *dagger.Directory,
 ) *Terraform {
 	return &Terraform{
@@ -79,7 +80,12 @@ func (m *Terraform) init(chdir string) *dagger.Container {
 		WithSecretVariable("AWS_ACCESS_KEY_ID", m.AwsAccessKeyID).
 		WithSecretVariable("AWS_SECRET_ACCESS_KEY", m.AwsSecretAccessKey).
 		WithSecretVariable("AWS_SESSION_TOKEN", m.AwsSessionToken).
-		WithExec([]string{"terraform", fmt.Sprintf("-chdir=%s", chdir), "init"})
+		WithExec([]string{
+			"terraform",
+			fmt.Sprintf("-chdir=%s", chdir),
+			"init",
+			"-lockfile=readonly",
+		})
 }
 
 // Returns a container with an initialized Terraform directory (no backend).
@@ -92,7 +98,13 @@ func (m *Terraform) initBackendFalse(chdir string) *dagger.Container {
 		WithMountedCache("/usr/bin", dag.CacheVolume("usr-bin")).
 		WithExec([]string{"apk", "add", "pnpm", "libc6-compat"}).
 		WithWorkdir(mountPoint).
-		WithExec([]string{"terraform", fmt.Sprintf("-chdir=%s", chdir), "init", "-backend=false"})
+		WithExec([]string{
+			"terraform",
+			fmt.Sprintf("-chdir=%s", chdir),
+			"init",
+			"-lockfile=readonly",
+			"-backend=false",
+		})
 }
 
 // Returns a container a Terraform planfile at /tmp/out.tfplan.
@@ -134,13 +146,27 @@ func (m *Terraform) Lint(
 	return "Files already formatted.", nil
 }
 
+// Test - Returns the output of 'terraform -chdir={:arg chdir:} test'.
+func (m *Terraform) Test(
+	ctx context.Context,
+	// Directory to run Terraform in. Passed as '-chdir={}'.
+	chdir string,
+) (string, error) {
+	out, stderr := m.initBackendFalse(chdir).
+		WithExec([]string{"terraform", fmt.Sprintf("-chdir=%s", chdir), "test"}).
+		Terminal().
+		Stdout(ctx)
+
+	return out, stderr
+}
+
 // Validate - Returns the output of 'terraform -chdir={:arg chdir:} validate'.
 func (m *Terraform) Validate(
 	ctx context.Context,
 	// Directory to run Terraform in. Passed as '-chdir={}'.
 	chdir string,
 ) (string, error) {
-	stdout, err := m.initBackendFalse(chdir).
+	out, err := m.initBackendFalse(chdir).
 		WithExec([]string{"terraform", fmt.Sprintf("-chdir=%s", chdir), "validate"}).
 		Stdout(ctx)
 
@@ -148,7 +174,7 @@ func (m *Terraform) Validate(
 		return "", err
 	}
 
-	return stdout, nil
+	return out, nil
 }
 
 // Plan - Returns the output of 'terraform plan'.
@@ -160,7 +186,7 @@ func (m *Terraform) Plan(
 	// +default=""
 	varFile string,
 ) (string, error) {
-	stdout, err := m.plan(chdir, varFile).
+	out, err := m.plan(chdir, varFile).
 		WithExec([]string{"terraform", fmt.Sprintf("-chdir=%s", chdir), "show", m.Planfile}).
 		Stdout(ctx)
 
@@ -168,7 +194,7 @@ func (m *Terraform) Plan(
 		return "", err
 	}
 
-	return stdout, nil
+	return out, nil
 }
 
 // Apply - Returns the output of 'terraform apply'.
@@ -180,7 +206,7 @@ func (m *Terraform) Apply(
 	// +default=""
 	varFile string,
 ) (string, error) {
-	stdout, err := m.plan(chdir, varFile).
+	out, err := m.plan(chdir, varFile).
 		WithExec([]string{"terraform", fmt.Sprintf("-chdir=%s", chdir), "apply", "-auto-approve", m.Planfile}).
 		Stdout(ctx)
 
@@ -188,5 +214,5 @@ func (m *Terraform) Apply(
 		return "", fmt.Errorf("error: %s", err)
 	}
 
-	return stdout, nil
+	return out, nil
 }

@@ -13,6 +13,7 @@ resource "aws_resourcegroups_group" "this" {
   tags        = { Name = var.resource_group_name }
 
   resource_query {
+    type = "TAG_FILTERS_1_0"
     query = jsonencode({
       ResourceTypeFilters = ["AWS::AllSupported"]
       TagFilters = [

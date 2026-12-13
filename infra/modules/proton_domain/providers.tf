@@ -7,7 +7,7 @@ terraform {
   required_providers {
     cloudflare = {
       source  = "cloudflare/cloudflare"
-      version = ">= 5.15.0, < 6.0.0"
+      version = ">= 5.30.0, < 6.0.0"
     }
   }
 }

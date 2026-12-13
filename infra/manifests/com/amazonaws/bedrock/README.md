@@ -1,7 +1,7 @@
 # AWS Bedrock
 
 This directory contains manifests for deploying Anthropic frontier models in AWS
-Bedrock, using the [`bedrock`](../../../../modules/bedrock/) module.
+Bedrock, using the [`bedrock`](../../../../modules/aws_bedrock/) module.
 
 The manifests also create:
 

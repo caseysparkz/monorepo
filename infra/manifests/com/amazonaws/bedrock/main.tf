@@ -55,7 +55,7 @@ module "aws_resourcegroups_group" {
 }
 
 module "bedrock" {
-  source                                = "../../../../modules/bedrock"
+  source                                = "../../../../modules/aws_bedrock"
   enabled                               = var.enabled
   aws_bedrock_foundation_model_id       = var.aws_bedrock_foundation_model_id
   aws_bedrock_cross_region              = var.aws_bedrock_cross_region

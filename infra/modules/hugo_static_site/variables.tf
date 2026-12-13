@@ -46,3 +46,10 @@ variable "hugo_dir" {
     error_message = "${var.hugo_dir}/hugo.yml does not exist."
   }
 }
+
+variable "force_destroy" {
+  description = "Passed to 'aws_s3_bucket' objects as the 'force_destroy' parameter."
+  type        = bool
+  default     = true
+  sensitive   = false
+}

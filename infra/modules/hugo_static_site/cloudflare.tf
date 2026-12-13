@@ -1,7 +1,7 @@
 /* Cloudflare */
 
 locals {
-  cloudflare_zone_id = data.cloudflare_zones.domain.result[0].id
+  cloudflare_zone_id = try(data.cloudflare_zones.domain.result[0].id, "")
   cloudflare_comment = "Terraform managed."
   cloudflare_dmarc_policy = { // Parsed to string
     p     = "reject"
