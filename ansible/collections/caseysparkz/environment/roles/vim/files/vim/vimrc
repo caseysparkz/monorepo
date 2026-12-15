@@ -97,3 +97,32 @@ function! AleTrivyCallback(buffer, lines) abort
 
     return l:loclist
 endfunction
+
+let g:ale_python_ruff_use_global = 0
+let g:ale_fix_on_save = 1
+let g:ale_completion_enabled = 1
+let g:ale_sign_error = '>>'
+let g:ale_sign_warning = '--'
+let g:ale_linters={
+\   'docker': ['hadolint', 'trivy'],
+\   'go': ['gofmt'],
+\   'javascript': ['eslint'],
+\   'markdown': ['mdl', 'markdownlint'],
+\   'python': ['ruff', 'ruff_format'],
+\   'shell': ['shellcheck'],
+\   'terraform': ['tflint', 'trivy'],
+\   'yaml': ['yamllint --config-data ~/.config/yamllint.yml'],
+\   }
+let g:ale_fixers={
+\   'go': ['gofmt'],
+\   'python': [function('RuffFormat')],
+\   '*': ['remove_trailing_lines', 'trim_whitespace'],
+\   }
+
+call ale#linter#Define('terraform', {
+\   'name': 'trivy',
+\   'executable': 'trivy',
+\   'command': 'trivy config %t',
+\   'output_stream': 'stdout',
+\   'callback': 'AleTrivyCallback',
+\})
