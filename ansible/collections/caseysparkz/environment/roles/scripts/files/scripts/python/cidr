@@ -5,10 +5,10 @@
 # Description:
 """Parse IPv4 and IPv6 addresses between CIDR and netmask."""
 
+import sys
 from argparse import ArgumentParser, Namespace
 from ipaddress import IPv4Network, IPv6Network, ip_network
 from math import ceil, log2
-from sys import exit as sys_exit
 
 ip_network.__defaults__ = (False,)  # Disable strict addressing
 
@@ -48,7 +48,7 @@ def get_arguments() -> Namespace:
 
     if set(arguments.__dict__.values()) == {None}:
         parser.print_help()
-        sys_exit(1)
+        sys.exit(1)
 
     if arguments.number_of_hosts and not 0 < arguments.number_of_hosts <= 2**128:
         parser.error("Number of hosts must be between 1 and 2^128.")
@@ -56,53 +56,43 @@ def get_arguments() -> Namespace:
     return arguments
 
 
-def print_table(table_list: list[str], right_padding: int = 40) -> None:
+def get_network_table(subnet: IPv4Network | IPv6Network) -> tuple[list[tuple[str]], int]:
     """Create and print a network table.
 
     Args:
-        table_list:     The table to print.
-        right_padding:  The amount of whitespace padding in the table.
-    """
-    for heading, data in table_list:
-        print(f"{heading:<18}{data:>{right_padding}}")
-
-
-def get_network_table(subnet: IPv4Network | IPv6Network) -> tuple[list[list], int]:
-    """Create and print a network table.
-
-    Args:
-        subnet: The network string to print (like 10.10.10.10/24).
+        subnet: The IPv4 or IPv6 network to print.
 
     Returns:
         Tuple containing (the network table list, right padding int for the table).
     """
-    host_bits = str(subnet).split("/", maxsplit=1)[0]
     div, netmask, r_pad = (58 * "=", "Prefix", 40) if isinstance(subnet, IPv6Network) else (34 * "=", "Netmask", 16)
-    net_table = [
-        [div, ""],
-        [f"{subnet}", ""],
-        [div.replace("=", "-"), ""],
-        ["Host Address", f"{None if host_bits.endswith('.0') else host_bits}"],
-        ["Network Address", f"{subnet.network_address}"],
-        ["Broadcast Address", f"{subnet.broadcast_address}"],
-        ["Hostmask", f"{subnet.hostmask}"],
-        [netmask, f"{subnet.netmask}"],
-        [f"CIDR {netmask}", f"/{subnet.prefixlen}"],
-        ["Version", f"IPv{subnet.version}"],
-        ["Private", f"{subnet.is_private}"],
-        ["Reserved", f"{subnet.is_reserved}"],
-        ["First IP", f"{subnet[0]}"],
-        ["Last IP", f"{subnet[-1]}"],
-        [div.replace("=", "-"), ""],
-        ["Usable Addresses", f"{subnet.num_addresses - 3 if subnet.num_addresses >= 4 else 1:,}"],  # noqa: PLR2004
-        ["Total Addresses", f"{subnet.num_addresses:,}"],
-        [div, ""],
+    host_bits = str(subnet).split("/", maxsplit=1)[0]
+    min_usable = 4  # Min. IPs in subnet for one to be usable.
+    table = [
+        (div, ""),
+        (f"{subnet}", ""),
+        (div.replace("=", "-"), ""),
+        ("Host Address", f"{None if host_bits.endswith('.0') else host_bits}"),
+        ("Network Address", f"{subnet.network_address}"),
+        ("Broadcast Address", f"{subnet.broadcast_address}"),
+        ("Hostmask", f"{subnet.hostmask}"),
+        (netmask, f"{subnet.netmask}"),
+        (f"CIDR {netmask}", f"/{subnet.prefixlen}"),
+        ("Version", f"IPv{subnet.version}"),
+        ("Private", f"{subnet.is_private}"),
+        ("Reserved", f"{subnet.is_reserved}"),
+        ("First IP", f"{subnet[0]}"),
+        ("Last IP", f"{subnet[-1]}"),
+        (div.replace("=", "-"), ""),
+        ("Usable Addresses", f"{subnet.num_addresses - 3 if subnet.num_addresses >= min_usable else 1:,}"),
+        ("Total Addresses", f"{subnet.num_addresses:,}"),
+        (div, ""),
     ]
 
-    return net_table, r_pad
+    return table, r_pad
 
 
-def get_netmask_table(hosts: int) -> tuple[list[list], int] | None:
+def get_netmask_table(hosts: int) -> tuple[list[tuple[str]], int]:
     """Print the minimum netmask/prefix length for a subnet with a given number of hosts.
 
     Args:
@@ -120,20 +110,20 @@ def get_netmask_table(hosts: int) -> tuple[list[list], int] | None:
         ip4_cidr = f"/{32 - ceil(log2(hosts))}"
         ip4_netmask = str(ip_network(f"0.0.0.0{ip4_cidr}").netmask)  # noqa: S104
 
-    net_table = [
-        [div, ""],
-        [f"{hosts} Total Addresses", ""],
-        [div.replace("=", "-"), ""],
-        ["IPv4 CIDR", ip4_cidr],
-        ["IPv4 Netmask", ip4_netmask],
-        ["IPv6 CIDR", ip6_cidr],
-        ["IPv6 Netmask", str(ip_network(f"::{ip6_cidr}").netmask)],
+    table = [
+        (div, ""),
+        (f"{hosts} Total Addresses", ""),
+        (div.replace("=", "-"), ""),
+        ("IPv4 CIDR", ip4_cidr),
+        ("IPv4 Netmask", ip4_netmask),
+        ("IPv6 CIDR", ip6_cidr),
+        ("IPv6 Netmask", str(ip_network(f"::{ip6_cidr}").netmask)),
     ]
 
-    return net_table, 39
+    return table, 39
 
 
-def get_max_hosts_table(netmask: str) -> int:
+def get_max_hosts_table(netmask: str) -> tuple[list[tuple[str]], int]:
     """Calculate the maximum number of hosts for a given subnet mask or prefix length.
 
     Args:
@@ -164,16 +154,27 @@ def get_max_hosts_table(netmask: str) -> int:
         case _:  # Is a prefix length
             pass
 
-    host_table = [
-        [div, ""],
-        [f"Max. hosts for {netmask} mask.", ""],  # Header
-        [div.replace("=", "-"), ""],
-        ["Max. IPv4 hosts", _max_hosts(int(netmask), 32)],
-        ["Max. IPv6 hosts", _max_hosts(int(netmask), 128)],
-        [div.replace("=", "-"), ""],
+    table = [
+        (div, ""),
+        (f"Max. hosts for {netmask} mask.", ""),  # Header
+        (div.replace("=", "-"), ""),
+        ("Max. IPv4 hosts", _max_hosts(int(netmask), 32)),
+        ("Max. IPv6 hosts", _max_hosts(int(netmask), 128)),
+        (div.replace("=", "-"), ""),
     ]
 
-    return host_table, 51
+    return table, 51
+
+
+def print_table(table: tuple[list[str]], r_pad: int = 40) -> None:
+    """Create and print a network table.
+
+    Args:
+        table:  The table to print.
+        r_pad:  The amount of whitespace padding in the table.
+    """
+    for heading, data in table:
+        sys.stdout.write(f"{heading:<18}{data:>{r_pad}}\n")
 
 
 if __name__ == "__main__":
@@ -181,14 +182,11 @@ if __name__ == "__main__":
 
     if args.address:
         table, padding = get_network_table(args.address)
-
     elif args.number_of_hosts:
         table, padding = get_netmask_table(args.number_of_hosts)
-
     elif args.prefix:
         table, padding = get_max_hosts_table(args.prefix)
-
     else:
-        sys_exit(1)
+        sys.exit(1)
 
     print_table(table, padding)
