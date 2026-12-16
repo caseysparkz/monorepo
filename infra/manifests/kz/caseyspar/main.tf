@@ -32,7 +32,6 @@ locals {
 data "cloudflare_zones" "root_domain" { name = var.root_domain }
 
 // Modules =====================================================================
-//// Proton: @ -----------------------------------------------------------------
 module "proton" {
   source             = "../../../modules/proton_domain"
   cloudflare_zone_id = local.cloudflare_zone_id
@@ -47,8 +46,21 @@ module "proton" {
   }
 }
 
+module "mta_sts" {
+  source             = "../../../modules/mta_sts"
+  cloudflare_zone_id = local.cloudflare_zone_id
+  cloudflare_comment = "Terrraform managed."
+  domain             = var.root_domain
+  rua                = "security+tlsrpt@${var.root_domain}"
+  policy = {
+    mode    = "testing"
+    mx      = [for k, v in var.mx_servers : "mx: ${k}"]
+    max_age = 86400
+  }
+}
+
 // Resources ===================================================================
-//// Cloudflare ----------------------------------------------------------------
+// Cloudflare ------------------------------------------------------------------
 resource "cloudflare_zone_setting" "root_zone" {
   for_each   = local.cloudflare_zone_settings
   zone_id    = local.cloudflare_zone_id
