@@ -1,14 +1,14 @@
 {
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
-    "@tailwindcss/vite": "^4.3.3",
-    "alpinejs": "^3.15.12",
-    "autoprefixer": "^10.5.4",
-    "hugo-extended": "^0.160.1",
-    "postcss": "^8.5.18",
-    "postcss-cli": "^11.0.1",
-    "tailwindcss": "^4.3.1",
-    "vite": "^8.1.6"
+    "@tailwindcss/postcss": "4.3.5",
+    "@tailwindcss/vite": "4.3.5",
+    "alpinejs": "3.17.6",
+    "autoprefixer": "10.7.1",
+    "hugo-extended": "0.160.1",
+    "postcss": "8.5.35",
+    "postcss-cli": "11.0.1",
+    "tailwindcss": "4.3.5",
+    "vite": "8.1.7"
   },
   "scripts": {
     "build": "vite build --mode production && hugo --minify --gc --cleanDestinationDir",
