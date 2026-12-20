@@ -115,7 +115,7 @@ data "aws_iam_policy_document" "aws_kms_key" {
 }
 
 // Resources ===================================================================
-//// KMS -----------------------------------------------------------------------
+// KMS -------------------------------------------------------------------------
 resource "aws_kms_key" "this" {
   description             = "KMS key to encrypt domain artifacts/S3 bucket objects."
   deletion_window_in_days = 30
@@ -134,7 +134,7 @@ resource "aws_kms_key_policy" "this" {
   policy                             = data.aws_iam_policy_document.aws_kms_key.json
 }
 
-//// Cloudflare ----------------------------------------------------------------
+// Cloudflare ------------------------------------------------------------------
 resource "cloudflare_zone_setting" "root_zone" {
   for_each   = local.cloudflare_zone_settings
   zone_id    = local.cloudflare_zone_id
@@ -145,7 +145,7 @@ resource "cloudflare_zone_setting" "root_zone" {
 resource "cloudflare_dns_record" "txt" {
   for_each = var.txt_records
   zone_id  = local.cloudflare_zone_id
-  name     = each.value
+  name     = "${each.value}.${var.root_domain}"
   content  = each.key
   type     = "TXT"
   ttl      = 1
@@ -165,14 +165,14 @@ resource "cloudflare_dns_record" "pka" {
 }
 
 // Modules =====================================================================
-//// ResourceGroups ------------------------------------------------------------
+// ResourceGroups --------------------------------------------------------------
 module "aws_resourcegroups_group" {
   source              = "../../../modules/aws_resourcegroup_by_tagset"
   resource_group_name = "${local.namespace}-rg"
   common_tags         = { Namespace = local.namespace }
 }
 
-//// Proton: @ -----------------------------------------------------------------
+// Proton: @ -------------------------------------------------------------------
 module "proton" {
   source             = "../../../modules/proton_domain"
   cloudflare_zone_id = local.cloudflare_zone_id
@@ -187,7 +187,7 @@ module "proton" {
   }
 }
 
-//// Proton: home. -------------------------------------------------------------
+// Proton: home. ---------------------------------------------------------------
 module "proton_home" {
   source             = "../../../modules/proton_domain"
   cloudflare_zone_id = local.cloudflare_zone_id
@@ -201,6 +201,20 @@ module "proton_home" {
     "protonmail._domainkey"  = "protonmail.domainkey.d4gc64isfcsi5uij7rmm2nggww7zvww7zvmtyw5guqxefeghia2wq.domains.proton.ch"
     "protonmail2._domainkey" = "protonmail2.domainkey.d4gc64isfcsi5uij7rmm2nggww7zvww7zvmtyw5guqxefeghia2wq.domains.proton.ch"
     "protonmail3._domainkey" = "protonmail3.domainkey.d4gc64isfcsi5uij7rmm2nggww7zvww7zvmtyw5guqxefeghia2wq.domains.proton.ch"
+  }
+}
+
+// Proton: mta-sts -------------------------------------------------------------
+module "mta_sts" { // trivy:ignore:AWS-0320
+  source             = "../../../modules/mta_sts"
+  cloudflare_zone_id = local.cloudflare_zone_id
+  cloudflare_comment = local.cloudflare_comment
+  domain             = var.root_domain
+  rua                = "security+tlsrpt@${var.root_domain}"
+  policy = {
+    mode    = "testing"
+    mx      = keys(var.mx_servers)
+    max_age = 86400 // TODO
   }
 }
 

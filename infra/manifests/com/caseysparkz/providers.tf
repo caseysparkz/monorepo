@@ -13,6 +13,10 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "5.30.0"
     }
+    time = {
+      source  = "hashicorp/time"
+      version = "0.14.2"
+    }
   }
 
   backend "s3" {
