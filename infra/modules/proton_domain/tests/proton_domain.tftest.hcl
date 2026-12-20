@@ -52,7 +52,7 @@ run "cloudflare_dns_records" {
   }
 
   assert {
-    condition     = cloudflare_dns_record.txt_dmarc.name == "_dmarc"
+    condition     = cloudflare_dns_record.txt_dmarc.name == "_dmarc.test.com"
     error_message = "DMARC record should be on _dmarc subdomain."
   }
 }
