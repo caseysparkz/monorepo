@@ -54,7 +54,7 @@ module "mta_sts" {
   rua                = "security+tlsrpt@${var.root_domain}"
   policy = {
     mode    = "testing"
-    mx      = [for k, v in var.mx_servers : "mx: ${k}"]
+    mx      = keys(var.mx_servers)
     max_age = 86400
   }
 }
@@ -71,7 +71,7 @@ resource "cloudflare_zone_setting" "root_zone" {
 resource "cloudflare_dns_record" "txt" {
   for_each = local.cloudflare_txt_records
   zone_id  = local.cloudflare_zone_id
-  name     = each.value
+  name     = "${each.value}.${var.root_domain}"
   content  = each.key
   type     = "TXT"
   ttl      = 1
