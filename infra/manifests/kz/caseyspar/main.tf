@@ -1,6 +1,18 @@
 /* Main */
 
 locals {
+  caa_records = {
+    iodef = {
+      flags = 0
+      tag   = "iodef"
+      value = "security+caa@${var.root_domain}"
+    }
+    self = { // No web-presence for domain, so only allow self-signed
+      flags = 0
+      tag   = "issue"
+      value = var.root_domain
+    }
+  }
   dmarc_list = [ // Parsed to string
     { key = "p", value = "reject" },
     { key = "sp", value = "reject" },
@@ -13,7 +25,7 @@ locals {
   ]
   dmarc_policy       = join(";", [for item in local.dmarc_list : "${item.key}=${item.value}"]) // Parse local.dmarc_list
   cloudflare_comment = "Terraform managed."
-  cloudflare_zone_id = data.cloudflare_zones.root_domain.result[0].id
+  cloudflare_zone_id = data.cloudflare_zone.this.zone_id
   cloudflare_zone_settings = {
     always_use_https         = "on"
     automatic_https_rewrites = "on"
@@ -23,13 +35,11 @@ locals {
     ssl                      = "flexible"
     tls_1_3                  = "on"
   }
-  cloudflare_txt_records = {
-    "did=did:plc:wjrfbvk2xnimzzqrotghreq7" = "_atproto"
-  }
+  cloudflare_txt_records = { "did=did:plc:wjrfbvk2xnimzzqrotghreq7" = "_atproto" }
 }
 
 // Data ========================================================================
-data "cloudflare_zones" "root_domain" { name = var.root_domain }
+data "cloudflare_zone" "this" { filter = { name = var.root_domain } }
 
 // Modules =====================================================================
 module "proton" {
@@ -77,4 +87,19 @@ resource "cloudflare_dns_record" "txt" {
   ttl      = 1
   proxied  = false
   comment  = local.cloudflare_comment
+}
+
+resource "cloudflare_dns_record" "caa" {
+  for_each = local.caa_records
+  zone_id  = local.cloudflare_zone_id
+  name     = var.root_domain
+  type     = "CAA"
+  ttl      = 1
+  proxied  = false
+  comment  = local.cloudflare_comment
+  data = {
+    flags = each.value.flags
+    tag   = each.value.tag
+    value = each.value.value
+  }
 }
