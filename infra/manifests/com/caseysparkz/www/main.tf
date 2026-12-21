@@ -6,7 +6,7 @@ locals {
   project         = "caseysparkz"
   application     = "www"
   namespace       = "${local.environment}-${local.project}-${local.application}"
-  owner           = "contact@caseysparkz.com"
+  owner           = "contact@${data.terraform_remote_state.this.outputs.root_domain}"
   common_tags = {
     Application = local.application
     Domain      = "www.${data.terraform_remote_state.this.outputs.root_domain}"
