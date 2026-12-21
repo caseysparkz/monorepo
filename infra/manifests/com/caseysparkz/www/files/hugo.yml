@@ -18,7 +18,7 @@ params:
   author: "Casey Sparks"
   authorimage: "../assets/images/global/caseysparkz.jpg"
   og_image: "/images/tailbliss-cover.png"
-  moto: "Enthusiast."
+  moto: "Enthusiast"
   description: ""
   disable_theme_toggle: false
   disable_stay_uptodate: true
@@ -26,7 +26,7 @@ params:
     heading: "Mission Statement???"
     image: "images/pages/subhero.jpeg"
     content:
-      - text: "idk man, probably:"
+      - text: "idk, probably:"
       - text: "1. Replace the boilerplate Tailwinds artifacts."
       - text: "2. Figure out what to write here."
       - text: "3. Stay posting."
@@ -94,7 +94,7 @@ menu:
       weight: 01
   social:
     - identifier: "github"
-      name: "Github"
+      name: "GitHub"
       url: "https://github.com/caseysparkz"
       weight: 01
     - identifier: "linkedin"
