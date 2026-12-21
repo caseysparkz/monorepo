@@ -6,7 +6,24 @@ locals {
   project        = "caseysparkz"
   application    = "root"
   namespace      = "${local.environment}-${local.project}-${local.application}"
-  owner          = "security@caseysparkz.com"
+  owner          = "security@${var.root_domain}"
+  caa_records = {
+    issue_pki_goog = {
+      flags = 0
+      tag   = "issue"
+      value = "pki.goog"
+    }
+    issue_letsencrypt_org = {
+      flags = 0
+      tag   = "issue"
+      value = "letsencrypt.org"
+    }
+    iodef_security = {
+      flags = 0
+      tag   = "iodef"
+      value = "mailto:security@${var.root_domain}"
+    }
+  }
   common_tags = {
     Application = local.application
     Domain      = var.root_domain
@@ -30,7 +47,7 @@ locals {
   ]
   dmarc_policy       = join(";", [for item in local.dmarc_list : "${item.key}=${item.value}"]) // Parse local.dmarc_list
   cloudflare_comment = "Terraform managed."
-  cloudflare_zone_id = data.cloudflare_zones.root_domain.result[0].id
+  cloudflare_zone_id = data.cloudflare_zone.this.zone_id
   cloudflare_zone_settings = {
     always_use_https         = "on"
     automatic_https_rewrites = "on"
@@ -43,7 +60,7 @@ locals {
 }
 
 // Data =========================================================================
-data "cloudflare_zones" "root_domain" { name = var.root_domain }
+data "cloudflare_zone" "this" { filter = { name = var.root_domain } }
 
 data "aws_caller_identity" "this" {}
 
@@ -156,12 +173,26 @@ resource "cloudflare_dns_record" "txt" {
 resource "cloudflare_dns_record" "pka" {
   for_each = var.pka_records
   zone_id  = local.cloudflare_zone_id
-  name     = "${each.key}._pka"
+  name     = "${each.key}._pka.${var.root_domain}"
   content  = "v=pka1; fpr=${each.value}"
   type     = "TXT"
   ttl      = 1
   proxied  = false
   comment  = local.cloudflare_comment
+}
+
+resource "cloudflare_dns_record" "caa" {
+  for_each = local.caa_records
+  zone_id  = local.cloudflare_zone_id
+  name     = var.root_domain
+  type     = "CAA"
+  ttl      = 1
+  comment  = local.cloudflare_comment
+  data = {
+    flags = each.value.flags
+    tag   = each.value.tag
+    value = each.value.value
+  }
 }
 
 // Modules =====================================================================
@@ -241,4 +272,10 @@ output "cloudflare_zone_id" {
   description = "ID of the Cloudflare root zone."
   value       = local.cloudflare_zone_id
   sensitive   = false
+}
+
+output "caa_records" {
+  description = "CAA records for the apex zone."
+  sensitive   = false
+  value       = local.caa_records
 }
