@@ -11,7 +11,7 @@ data "aws_iam_policy_document" "allow_bedrock_usage" {
       "bedrock:InvokeModel",
       "bedrock:InvokeModelWithResponseStream",
     ]
-    resources = module.bedrock.aws_bedrock_inference_profile_arns
+    resources = flatten(values(module.bedrock)[*].aws_bedrock_inference_profile_arns)
 
     condition { // Mitigate confused deputy
       test     = "StringEquals"

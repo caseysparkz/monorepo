@@ -8,8 +8,7 @@ data "aws_bedrock_foundation_model_agreement_offers" "this" {
   offer_type = "PUBLIC"
 }
 
-data "aws_bedrock_inference_profile" "this" {
-  // US cross-region system inference profile; the only supported invocation path for this model.
+data "aws_bedrock_inference_profile" "this" { // US cross-region system inference profile
   inference_profile_id = "${var.aws_bedrock_cross_region}.${var.aws_bedrock_foundation_model_id}"
 }
 
@@ -24,12 +23,11 @@ resource "aws_bedrock_foundation_model_agreement" "this" {
 
 resource "aws_bedrock_inference_profile" "this" {
   // Application inference profile for tagging and cost tracking.
-  count      = var.enabled ? 1 : 0
-  depends_on = [aws_bedrock_foundation_model_agreement.this]
-
+  count       = var.enabled ? 1 : 0
+  depends_on  = [aws_bedrock_foundation_model_agreement.this]
   name        = "${var.resource_name_prefix}-inference-profile"
   description = "Application inference profile for ${var.aws_bedrock_foundation_model_id}."
-  tags        = { Name = "${var.resource_name_prefix}-bedrock-inferenceprofile" }
+  tags        = { Name = "${var.resource_name_prefix}-inference-profile" }
 
   model_source { copy_from = data.aws_bedrock_inference_profile.this.inference_profile_arn }
 }

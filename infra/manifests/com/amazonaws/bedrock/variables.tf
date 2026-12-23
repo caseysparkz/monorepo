@@ -14,11 +14,14 @@ variable "aws_region" {
   default     = "us-west-2"
 }
 
-variable "aws_bedrock_foundation_model_id" {
-  description = "ID of the Bedrock foundation model to deploy."
-  type        = string
+variable "aws_bedrock_foundation_model_ids" {
+  description = "List of IDs of the Bedrock foundation models to deploy."
+  type        = list(string)
   sensitive   = false
-  default     = "anthropic.claude-opus-5"
+  default = [
+    "anthropic.claude-fable-5-2",
+    "anthropic.claude-opus-5",
+  ]
 }
 
 variable "aws_bedrock_cross_region" {

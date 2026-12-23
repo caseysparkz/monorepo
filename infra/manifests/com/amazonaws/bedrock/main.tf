@@ -10,9 +10,9 @@ locals {
   aws_account_id = data.aws_caller_identity.this.account_id
   environment    = "prod"
   project        = "ai"
-  application    = replace(split(".", var.aws_bedrock_foundation_model_id)[1], "-", "") // Evaluates to model name
+  application    = "bedrock"
   namespace      = "${local.environment}-${local.project}-${local.application}"
-  owner          = "security@caseysparkz"
+  owner          = "security+${local.namespace}@caseysparkz"
   common_tags = {
     Application = local.application
     Environment = local.environment
@@ -20,7 +20,6 @@ locals {
     Project     = local.project
     Repo        = "github.com/caseysparkz/monorepo"
     RepoPath    = "infra/manifests/com/amazonaws/bedrock"
-    ModelId     = var.aws_bedrock_foundation_model_id
     Owner       = local.owner
   }
 }
@@ -55,11 +54,12 @@ module "aws_resourcegroups_group" {
 }
 
 module "bedrock" {
+  for_each                              = toset(var.aws_bedrock_foundation_model_ids)
   source                                = "../../../../modules/aws_bedrock"
   enabled                               = var.enabled
-  aws_bedrock_foundation_model_id       = var.aws_bedrock_foundation_model_id
+  aws_bedrock_foundation_model_id       = each.key
   aws_bedrock_cross_region              = var.aws_bedrock_cross_region
-  resource_name_prefix                  = local.namespace
+  resource_name_prefix                  = "${local.namespace}-${each.key}"
   aws_bedrock_use_case_for_model_access = var.aws_bedrock_use_case_for_model_access
 }
 
