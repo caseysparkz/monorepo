@@ -1,0 +1,10 @@
+---
+apiVersion: "v2"
+name: "bitwarden"
+version: "0.1.0"
+description: "Bitwarden self-hosted deployment on EKS"
+type: "application"
+dependencies:
+  - name: "self-host"
+    repository: "https://charts.bitwarden.com/"
+    version: "2.5.10"

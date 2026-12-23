@@ -1,0 +1,6 @@
+dependencies:
+- name: self-host
+  repository: https://charts.bitwarden.com/
+  version: 2.5.10
+digest: sha256:a76070363944a6e5defc96e3e0d559192b0c44b531df526516a1c08838976129
+generated: "2026-12-22T14:37:08.157214911-08:00"

@@ -1,0 +1,67 @@
+---
+self-host:
+  general:
+    domain: "bitwarden.eks.caseysparkz.com"
+    ingress:
+      enabled: true
+      className: "nginx"
+      annotations:
+        nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+        nginx.ingress.kubernetes.io/use-regex: "true"
+        nginx.ingress.kubernetes.io/rewrite-target: /$1
+        nginx.ingress.kubernetes.io/proxy-body-size: "500m"
+        nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+        nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+        nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
+      tls:
+        name: "bitwarden-tls"
+        clusterIssuer: "letsencrypt-prod"
+    gateway:
+      enabled: false
+    email:
+      replyToEmail: "no-reply@eks.caseysparkz.com"
+      smtpHost: "email-smtp.us-west-2.amazonaws.com"
+      smtpPort: "587"
+      smtpSsl: "false"
+      smtpTrustServer: "false"
+      smtpSslOverride: "false"
+      smtpStartTls: "true"
+    disableUserRegistration: "true"
+    enableCloudCommunication: false
+  sharedStorageClassName: "efs-bitwarden"
+  secrets:
+    secretName: "bitwarden-secret"
+  serviceAccount:
+    name: "bitwarden"
+    deployRolesOnly: false
+  component:
+    admin:
+      podServiceAccount: "bitwarden"
+    api:
+      podServiceAccount: "bitwarden"
+    attachments:
+      podServiceAccount: "bitwarden"
+    events:
+      podServiceAccount: "bitwarden"
+    icons:
+      podServiceAccount: "bitwarden"
+    identity:
+      podServiceAccount: "bitwarden"
+    notifications:
+      podServiceAccount: "bitwarden"
+    scim:
+      podServiceAccount: "bitwarden"
+    sso:
+      podServiceAccount: "bitwarden"
+    web:
+      podServiceAccount: "bitwarden"
+  database:
+    enabled: true
+    podServiceAccount: "bitwarden"
+    resources:
+      requests:
+        memory: "2G"
+        cpu: "500m"
+      limits:
+        memory: "2G"
+        cpu: "1000m"
