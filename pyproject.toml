@@ -7,11 +7,14 @@ readme = { file = "README.md", content-type = "text/markdown" }
 authors = [{ name = "CaseySparkz", email = "contact@caseysparkz.com" }]
 dependencies = [
     "cs-ansible",
-
     "boto3==1.45.1",
 ]
 
 [dependency-groups]
+dev = [
+    "ipython==9.19.1",
+    "yq==4.4.5",
+]
 test = [
     "cs-ansible[test]",
 
@@ -27,11 +30,9 @@ test = [
     "uv-audit==0.1.9",
     "yamllint==1.38.0",
 ]
-dev = [
+all = [
+    { include-group = "dev" },
     { include-group = "test" },
-
-    "ipython==9.19.1",
-    "yq==4.4.5",
 ]
 
 [tool.uv]
