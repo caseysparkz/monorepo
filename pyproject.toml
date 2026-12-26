@@ -7,7 +7,7 @@ readme = { file = "README.md", content-type = "text/markdown" }
 authors = [{ name = "CaseySparkz", email = "contact@caseysparkz.com" }]
 dependencies = [
     "cs-ansible",
-    "boto3==1.45.1",
+    "boto3==1.45.7",
 ]
 
 [dependency-groups]
@@ -18,14 +18,14 @@ dev = [
 test = [
     "cs-ansible[test]",
 
-    "boto3-stubs==1.44.23",
+    "boto3-stubs==1.45.7",
     "botocore-stubs==1.43.126",
     "ipdb==0.13.13",
     "moto==5.2.7",
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "pytest-cov==7.1.0",
     "pytest==9.2.0",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "types-boto3[ses]",
     "uv-audit==0.1.9",
     "yamllint==1.38.0",
