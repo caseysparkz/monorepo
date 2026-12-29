@@ -6,3 +6,8 @@ collections:
     version: ">=2.0.1,<3.0.0"
   - name: "./collections/caseysparkz/security"
     version: ">=2.0.1,<3.0.0"
+roles:  # pin role versions
+  - name: "ansible.posix"
+    version: "2.2.2"
+  - name: "community.general"
+    version: "13.5.2"
