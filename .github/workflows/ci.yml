@@ -6,10 +6,12 @@ name: "CI"
 on:
   pull_request:
     branches: ["main"]
+  push:
+    branches: ["main"]
 env:
   AWS_DEFAULT_REGION: "us-west-2"
   DO_NOT_TRACK: "1"  # Disable Dagger telemetry
-  DAGGER_VERSION: "latest"
+  DAGGER_VERSION: "0.21.12"
 jobs:
   dagger_check:
     name: "dagger"
@@ -42,7 +44,7 @@ jobs:
       - name: "aws ecr get-login-password | docker login -u AWS --password-stdin"
         uses: "aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47"  # v2.2.1
 
-      - name: "export DAGGER_CLOUD_TOKEN=$(aws secretsmanager get-secret-value --secret-id dagger/api_token)"
+      - name: "export DAGGER_CLOUD_TOKEN"
         uses: "aws-actions/aws-secretsmanager-get-secrets@bead814eeb03652a37ff9666716466c9148f14c5"  # v4.0.1
         with:
           secret-ids: "DAGGER_CLOUD_TOKEN, dagger/api_token"
@@ -51,50 +53,50 @@ jobs:
           auto-select-family-attempt-timeout: 500
 
       - name: "dagger check github:*"  # Run on all PRs
-        uses: "dagger/checks@765b9ae2bb9b17fa7b1214958c7589a84d1e6ed0"  # v1.0.0
+        uses: "dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77"  # v8.4.1
         env:
           GITHUB_TOKEN: "${{ github.token }}"
         with:
-          filter: "github:*"
+          check: "github:*"
           version: "${{ env.DAGGER_VERSION }}"
           cloud-token: "${{ env.DAGGER_CLOUD_TOKEN }}"
 
       - name: "dagger check ansible:*"
         if: "${{ steps.changed_files.outputs.ansible_any_changed == 'true' }}"
-        uses: "dagger/checks@765b9ae2bb9b17fa7b1214958c7589a84d1e6ed0"  # v1.0.0
+        uses: "dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77"  # v8.4.1
         with:
-          filter: "ansible:*"
+          check: "ansible:*"
           version: "${{ env.DAGGER_VERSION }}"
           cloud-token: "${{ env.DAGGER_CLOUD_TOKEN }}"
 
       - name: "dagger check go:*"
         if: "${{ steps.changed_files.outputs.go_any_changed == 'true' }}"
-        uses: "dagger/checks@765b9ae2bb9b17fa7b1214958c7589a84d1e6ed0"  # v1.0.0
+        uses: "dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77"  # v8.4.1
         with:
-          filter: "go:*"
+          check: "go:*"
           version: "${{ env.DAGGER_VERSION }}"
           cloud-token: "${{ env.DAGGER_CLOUD_TOKEN }}"
 
       - name: "dagger check python:*"
         if: "${{ steps.changed_files.outputs.python_any_changed == 'true' }}"
-        uses: "dagger/checks@765b9ae2bb9b17fa7b1214958c7589a84d1e6ed0"  # v1.0.0
+        uses: "dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77"  # v8.4.1
         with:
-          filter: "python:*"
+          check: "python:*"
           version: "${{ env.DAGGER_VERSION }}"
           cloud-token: "${{ env.DAGGER_CLOUD_TOKEN }}"
 
       - name: "dagger check terraform:*"
         if: "${{ steps.changed_files.outputs.terraform_any_changed == 'true' }}"
-        uses: "dagger/checks@765b9ae2bb9b17fa7b1214958c7589a84d1e6ed0"  # v1.0.0
+        uses: "dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77"  # v8.4.1
         with:
-          filter: "terraform:*"
+          check: "terraform:*"
           version: "${{ env.DAGGER_VERSION }}"
           cloud-token: "${{ env.DAGGER_CLOUD_TOKEN }}"
 
       - name: "dagger check yaml:*"
         if: "${{ steps.changed_files.outputs.yaml_any_changed == 'true' }}"
-        uses: "dagger/checks@765b9ae2bb9b17fa7b1214958c7589a84d1e6ed0"  # v1.0.0
+        uses: "dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77"  # v8.4.1
         with:
-          filter: "yaml:*"
+          check: "yaml:*"
           version: "${{ env.DAGGER_VERSION }}"
           cloud-token: "${{ env.DAGGER_CLOUD_TOKEN }}"
