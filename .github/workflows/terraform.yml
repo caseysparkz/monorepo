@@ -30,6 +30,7 @@ env:
   INFRACOST_CONFIG: "infracost.yml"
   TF_PLANFILE: "/tmp/out.tfplan"
   TF_VERSION: "1.16.6" # Increment to update Terraform
+  TRIVY_VERSION: "0.77.0" # Increment to update Trivy
 jobs:
   changed_terraform:
     name: "git diff"
@@ -179,6 +180,8 @@ jobs:
           scan-type: "config"
           scan-ref: "${{ matrix.dir }}"
           exit-code: "1"
+          trivy-config: "trivy.yaml"
+          version: "${{ env.TRIVY_VERSION }}"
 
   infracost_diff:
     name: "infracost diff"
