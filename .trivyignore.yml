@@ -1,0 +1,6 @@
+---
+misconfigurations:
+  - id: "DS-0002"
+    paths: ["modules/aws_ecr_repository/tests/mocks/docker/test-app.Dockerfile"]
+  - id: "DS-0026"
+    paths: ["modules/aws_ecr_repository/tests/mocks/docker/test-app.Dockerfile"]

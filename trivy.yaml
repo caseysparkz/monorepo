@@ -1,0 +1,5 @@
+---
+ignorefile: ".trivyignore.yml"
+scan:
+  skip-dirs:
+    - "**/.terraform"
