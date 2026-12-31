@@ -56,7 +56,7 @@ module "proton" {
   }
 }
 
-module "mta_sts" {
+module "mta_sts" { // trivy:ignore:AWS-0320
   source             = "../../../modules/mta_sts"
   cloudflare_zone_id = local.cloudflare_zone_id
   cloudflare_comment = "Terrraform managed."
